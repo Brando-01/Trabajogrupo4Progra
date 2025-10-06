@@ -39,6 +39,8 @@ export interface ShippingAddress {
   city: string;
   country: string;
   zipCode: string;
+  latitude?: number;
+  longitude?: number;
 }
 
 export interface PaymentMethod {
@@ -157,9 +159,9 @@ export interface User {
 export const mockUsers: User[] = [
   {
     id: '1',
-    nickname: 'Andresaurio',
-    fullName: 'Andrés',
-    email: 'andres@email.com',
+    nickname: 'BrandonBp',
+    fullName: 'Brandon',
+    email: 'brando@gmail.com',
     avatar: '/img/Andresaurio.png',
     isActive: true,
     registrationDate: '2024-01-15',
@@ -169,8 +171,8 @@ export const mockUsers: User[] = [
   },
   {
     id: '2',
-    nickname: 'Domazdack',
-    fullName: 'Dominic',
+    nickname: 'GonzaloPaz',
+    fullName: 'Gonzalo',
     email: 'dominic@email.com',
     avatar: '/img/Domo.jpg',
     isActive: true,

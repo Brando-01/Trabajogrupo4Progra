@@ -1,19 +1,41 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import '../../assets/juego.css';
+import { noticiasIniciales } from '../data/noticias';
+import type { Noticia } from '../data/noticias';
 
 const Carousel: React.FC = () => {
+  const [noticias, setNoticias] = useState<Noticia[]>([]);
+
+  useEffect(() => {
+    // Función para cargar noticias
+    const loadNoticias = () => {
+      const storedNoticias = JSON.parse(localStorage.getItem('noticias') || '[]');
+      setNoticias([...noticiasIniciales, ...storedNoticias]);
+    };
+    loadNoticias();
+
+    // Escuchar cambios en localStorage
+    const handleStorage = (e: StorageEvent) => {
+      if (e.key === 'noticias') {
+        loadNoticias();
+      }
+    };
+    window.addEventListener('storage', handleStorage);
+    return () => window.removeEventListener('storage', handleStorage);
+  }, []);
+
   return (
     <div id="carouselExampleIndicators" className="carousel slide" data-bs-ride="carousel">
       <div className="carousel-inner">
-        <div className="carousel-item active">
-          <img src="/img/Captura de pantalla 2025-05-14 131743.jpg" className="d-block w-100" alt="Slide 1" />
-        </div>
-        <div className="carousel-item">
-          <img src="/img/Captura de pantalla 2025-05-14 131759.jpg" className="d-block w-100" alt="Slide 2" />
-        </div>
-        <div className="carousel-item">
-          <img src="/img/Captura de pantalla 2025-05-14 131814.jpg" className="d-block w-100" alt="Slide 3" />
-        </div>
+        {noticias.map((noticia, idx) => (
+          <div className={`carousel-item${idx === 0 ? ' active' : ''}`} key={noticia.id}>
+            <img src={noticia.image} className="d-block w-100" alt={noticia.title} />
+            <div className="carousel-caption d-none d-md-block">
+              <h5>{noticia.title}</h5>
+              <p>{noticia.content}</p>
+            </div>
+          </div>
+        ))}
       </div>
       <button className="carousel-control-prev" type="button" data-bs-target="#carouselExampleIndicators" data-bs-slide="prev">
         <span className="carousel-control-prev-icon"></span>

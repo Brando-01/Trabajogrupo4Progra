@@ -4,11 +4,12 @@ import '../../assets/estiloAdminNoticias.css';
 interface EditNoticeProps {
   visible: boolean;
   onClose: () => void;
-  onSubmit: (id: string, title: string, content: string) => void;
+  onSubmit: (id: string, title: string, content: string, image: string) => void;
   initialData: {
     id: string;
     title: string;
     content: string;
+    image?: string;
   };
 }
 
@@ -20,15 +21,17 @@ const EditNotice: React.FC<EditNoticeProps> = ({
 }) => {
   const [title, setTitle] = React.useState(initialData.title);
   const [content, setContent] = React.useState(initialData.content);
+  const [image, setImage] = React.useState(initialData.image || '');
 
   React.useEffect(() => {
     setTitle(initialData.title);
     setContent(initialData.content);
+    setImage(initialData.image || '');
   }, [initialData]);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    onSubmit(initialData.id, title, content);
+    onSubmit(initialData.id, title, content, image);
   };
 
   if (!visible) return null;
@@ -55,6 +58,17 @@ const EditNotice: React.FC<EditNoticeProps> = ({
               rows={4}
               value={content}
               onChange={(e) => setContent(e.target.value)}
+              required
+            />
+          </div>
+          <div className="mb-3">
+            <label className="form-label">URL de la Imagen</label>
+            <input
+              type="text"
+              className="form-control"
+              value={image}
+              onChange={(e) => setImage(e.target.value)}
+              placeholder="https://... o /img/imagen.jpg"
               required
             />
           </div>

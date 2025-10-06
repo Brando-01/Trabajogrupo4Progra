@@ -1,3 +1,30 @@
+.wave-letter {
+  display: inline-block;
+  animation: waveLetterAnim 2.6s infinite ease-in-out;
+}
+@keyframes waveLetterAnim {
+  0% { transform: translateY(0); }
+  20% { transform: translateY(-12px); }
+  40% { transform: translateY(0); }
+  60% { transform: translateY(8px); }
+  80% { transform: translateY(0); }
+  100% { transform: translateY(0); }
+}
+.hero-center {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+.hero-title-white {
+  color: #fff !important;
+  background: none !important;
+  -webkit-background-clip: unset !important;
+  background-clip: unset !important;
+  text-shadow: 0 0 18px #f7c873, 0 0 36px #a5b4fc;
+}
+.hero-subtitle-gray {
+  color: #cbd5e1 !important;
+}
 /* assets/magic-theme.css */
 :root {
   /* Colores principales mágicos */
@@ -291,4 +318,55 @@
   background: linear-gradient(90deg, transparent, #6b46c1, transparent);
   margin: 1rem auto;
   width: 200px;
+}
+
+/* Hero title with softer white glow and wavy animation */
+.hero-title {
+  font-size: clamp(1.8rem, 4.5vw, 3.2rem);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  margin: 0;
+  color: #fff;
+  text-shadow:
+    0 0 12px #fff,
+    0 0 24px #fff,
+    0 0 40px #fff;
+  animation: whiteGlowPulse 2.2s ease-in-out infinite, waveText 2.8s infinite linear;
+  display: inline-block;
+}
+@keyframes whiteGlowPulse {
+  0% {
+    text-shadow: 0 0 0px #fff, 0 0 0px #fff, 0 0 0px #fff;
+  }
+  30% {
+    text-shadow: 0 0 12px #fff, 0 0 24px #fff, 0 0 40px #fff;
+  }
+  60% {
+    text-shadow: 0 0 18px #fff, 0 0 36px #fff, 0 0 60px #fff;
+  }
+  100% {
+    text-shadow: 0 0 0px #fff, 0 0 0px #fff, 0 0 0px #fff;
+  }
+}
+@keyframes waveText {
+  0% { transform: translateY(0); }
+  10% { transform: translateY(-4px); }
+  20% { transform: translateY(-8px); }
+  30% { transform: translateY(-4px); }
+  40% { transform: translateY(0); }
+  50% { transform: translateY(4px); }
+  60% { transform: translateY(8px); }
+  70% { transform: translateY(4px); }
+  80% { transform: translateY(0); }
+  90% { transform: translateY(-4px); }
+  100% { transform: translateY(0); }
+}
+.hero-subtitle {
+  margin-top: 8px;
+  color: #cbd5e1;
+  font-size: clamp(0.95rem, 2.2vw, 1.1rem);
+  opacity: 0.95;
+  text-shadow: 0 1px 0 rgba(255,255,255,0.2);
+  animation: waveText 3.2s infinite linear;
+  display: inline-block;
 }

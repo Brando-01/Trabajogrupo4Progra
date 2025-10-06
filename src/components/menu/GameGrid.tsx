@@ -46,16 +46,7 @@ const GameGrid: React.FC<GameGridProps> = ({ games, onSelect }) => {
 
   return (
     <div className="container mt-4">
-      {/* Título con efecto mágico */}
-      <div className="text-center mb-5">
-        <h2 className="text-magic text-glow display-5 fw-bold mb-2"> {/* ✅ Título mágico */}
-          ⚡ Poderes del Reino
-        </h2>
-        <p className="text-muted magic-subtitle"> {/* ✅ Subtítulo mágico */}
-          Descubre hechizos ancestrales y domina los elementos
-        </p>
-        <div className="magic-divider"></div> {/* ✅ Divisor mágico */}
-      </div>
+      {/* ...eliminado el título estático, solo queda el grid... */}
 
       {/* Grid de poderes mágicos */}
       {games.length === 0 ? (

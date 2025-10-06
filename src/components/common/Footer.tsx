@@ -50,7 +50,7 @@ const Footer: React.FC = () => {
               <li className="mb-2">
                 <a 
                   href="#" 
-                  className="text-muted text-decoration-none hover-text-white"
+                  className="text-light text-decoration-none hover-text-white"
                   onClick={(e) => {
                     e.preventDefault();
                     navigate('/');
@@ -63,7 +63,7 @@ const Footer: React.FC = () => {
               <li className="mb-2">
                 <a 
                   href="#" 
-                  className="text-muted text-decoration-none hover-text-white"
+                  className="text-light  text-decoration-none hover-text-white"
                   onClick={(e) => {
                     e.preventDefault();
                     const element = document.querySelector('.main-content');
@@ -78,7 +78,7 @@ const Footer: React.FC = () => {
               <li className="mb-2">
                 <a 
                   href="#" 
-                  className="text-muted text-decoration-none hover-text-white"
+                  className="text-light  text-decoration-none hover-text-white"
                   onClick={(e) => {
                     e.preventDefault();
                     navigate('/admin-panel');
@@ -90,7 +90,7 @@ const Footer: React.FC = () => {
               <li className="mb-2">
                 <a 
                   href="#" 
-                  className="text-muted text-decoration-none hover-text-white"
+                  className="text-light  text-decoration-none hover-text-white"
                   onClick={(e) => {
                     e.preventDefault();
                     navigate('/order-history');
@@ -109,7 +109,7 @@ const Footer: React.FC = () => {
               <li className="mb-2">
                 <a 
                   href="#" 
-                  className="text-muted text-decoration-none hover-text-white"
+                  className="text-light  text-decoration-none hover-text-white"
                   onClick={(e) => {
                     e.preventDefault();
                     navigate('/terms');
@@ -121,7 +121,7 @@ const Footer: React.FC = () => {
               <li className="mb-2">
                 <a 
                   href="#" 
-                  className="text-muted text-decoration-none hover-text-white"
+                  className="text-light  text-decoration-none hover-text-white"
                   onClick={(e) => {
                     e.preventDefault();
                     navigate('/privacy');
@@ -133,7 +133,7 @@ const Footer: React.FC = () => {
               <li className="mb-2">
                 <a 
                   href="#" 
-                  className="text-muted text-decoration-none hover-text-white"
+                  className="text-light  text-decoration-none hover-text-white"
                   onClick={(e) => {
                     e.preventDefault();
                     navigate('/shipping');
@@ -145,7 +145,7 @@ const Footer: React.FC = () => {
               <li className="mb-2">
                 <a 
                   href="#" 
-                  className="text-muted text-decoration-none hover-text-white"
+                  className="text-light  text-decoration-none hover-text-white"
                   onClick={(e) => {
                     e.preventDefault();
                     navigate('/contact');
@@ -160,7 +160,7 @@ const Footer: React.FC = () => {
           {/* Columna 4: Contacto y newsletter - TRANSFORMADO */}
           <div className="col-lg-3 col-md-6 mb-4">
             <h6 className="text-warning mb-3">Contacto Mágico</h6>
-            <ul className="list-unstyled text-muted">
+            <ul className="list-unstyled text-light ">
               <li className="mb-2">📧 info@powerstore.com</li>
               <li className="mb-2">🔮 +51 987 654 321</li>
               <li className="mb-2">🏰 Torre del Archimago, Reino Mágico</li>

@@ -1,5 +1,6 @@
 // components/menu/BuyModal.tsx - VERSIÓN MÁGICA
 import React, { useState, useEffect } from 'react';
+import { GoogleMap, Marker, useJsApiLoader } from '@react-google-maps/api';
 import ConfirmationModal from './ConfirmationModal';
 import type { Game, ShippingAddress, PaymentMethod, Order } from '../types';
 import { useOrder } from '../context/OrderContext';
@@ -32,6 +33,14 @@ const BuyModal: React.FC<BuyModalProps> = ({ visible, onClose, cartItems, onOrde
     expiryDate: '',
     cvv: '',
     cardHolder: ''
+  });
+
+  const [mapPosition, setMapPosition] = useState<{ lat: number; lng: number } | null>(null);
+
+  // Google Maps API Key
+  const GOOGLE_MAPS_API_KEY = 'AIzaSyAp0Fqrhocm3I0WpUxKSBqU9SAILuSjZ7s';
+  const { isLoaded } = useJsApiLoader({
+    googleMapsApiKey: GOOGLE_MAPS_API_KEY,
   });
 
   useEffect(() => {
@@ -108,7 +117,7 @@ const BuyModal: React.FC<BuyModalProps> = ({ visible, onClose, cartItems, onOrde
       }
     }
     
-    setCurrentStep(3);
+    setCurrentStep(4);
   };
 
   const handleFinalSubmit = (e: React.FormEvent) => {
@@ -171,6 +180,19 @@ const BuyModal: React.FC<BuyModalProps> = ({ visible, onClose, cartItems, onOrde
     }, 2000);
   };
 
+  const handleMapSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!mapPosition) {
+      alert('Por favor selecciona tu ubicación en el mapa');
+      return;
+    }
+    setShippingAddress(prev => ({
+      ...prev,
+      address: `${prev.address} (Ubicación: ${mapPosition.lat}, ${mapPosition.lng})`
+    }));
+    setCurrentStep(3);
+  };
+
   const isFormValid = () => {
     if (currentStep === 1) {
       return shippingAddress.fullName.trim() && 
@@ -179,7 +201,7 @@ const BuyModal: React.FC<BuyModalProps> = ({ visible, onClose, cartItems, onOrde
              shippingAddress.city.trim();
     }
     
-    if (currentStep === 2 && paymentMethod === 'credit-card') {
+    if (currentStep === 3 && paymentMethod === 'credit-card') {
       return cardData.cardNumber.replace(/\s/g, '').length >= 16 &&
              cardData.expiryDate.trim() &&
              cardData.cvv.trim().length >= 3 &&
@@ -205,18 +227,19 @@ const BuyModal: React.FC<BuyModalProps> = ({ visible, onClose, cartItems, onOrde
           <div className="modal-content">
             <div className="modal-header bg-dark text-white">
               <h5 className="modal-title">
-                🧙‍♂️ Ritual de Invocación - Paso {currentStep} de 3
+                🧙‍♂️ Ritual de Invocación - Paso {currentStep} de 4
               </h5>
               <button type="button" className="btn-close btn-close-white" onClick={onClose} />
             </div>
 
             <div className="progress rounded-0" style={{ height: '4px' }}>
-              <div className="progress-bar" style={{ width: `${(currentStep / 3) * 100}%` }} />
+              <div className="progress-bar" style={{ width: `${(currentStep / 4) * 100}%` }} />
             </div>
 
             <form onSubmit={
               currentStep === 1 ? handleShippingSubmit :
-              currentStep === 2 ? handlePaymentSubmit :
+              currentStep === 2 ? handleMapSubmit :
+              currentStep === 3 ? handlePaymentSubmit :
               handleFinalSubmit
             }>
               <div className="modal-body" style={{ maxHeight: '70vh', overflowY: 'auto' }}>
@@ -287,8 +310,85 @@ const BuyModal: React.FC<BuyModalProps> = ({ visible, onClose, cartItems, onOrde
                   </div>
                 )}
 
-                {/* Paso 2: Método de Pago Mágico */}
+                {/* Paso 2: Selección de Ubicación de Envío */}
                 {currentStep === 2 && (
+                  <div>
+                    <h6>🗺️ Selecciona tu ubicación de envío</h6>
+                    <p>Marca en el mapa el lugar donde deseas recibir tu pedido mágico.</p>
+                    {isLoaded ? (
+                      <div style={{ width: '100%', height: '400px' }}>
+                        <GoogleMap
+                          mapContainerStyle={{ width: '100%', height: '100%' }}
+                          center={mapPosition || { lat: 19.4326, lng: -99.1332 }}
+                          zoom={12}
+                          onClick={(e: any) => {
+                            setMapPosition({ lat: e.latLng?.lat() || 0, lng: e.latLng?.lng() || 0 });
+                          }}
+                        >
+                          {mapPosition && (
+                            <Marker
+                              position={mapPosition}
+                              draggable={true}
+                              onDragEnd={(e: any) => setMapPosition({ lat: e.latLng?.lat() || 0, lng: e.latLng?.lng() || 0 })}
+                            />
+                          )}
+                        </GoogleMap>
+                      </div>
+                    ) : (
+                      <div>Cargando mapa...</div>
+                    )}
+                    <div className="mt-3 d-flex gap-2 align-items-start">
+                      <div>
+                        <label className="form-label">Latitud</label>
+                        <input
+                          type="text"
+                          className="form-control mb-2"
+                          value={mapPosition ? String(mapPosition.lat) : ''}
+                          onChange={(e) => {
+                            const v = parseFloat(e.target.value);
+                            if (!isNaN(v)) setMapPosition(prev => ({ lat: v, lng: prev?.lng ?? -99.1332 }));
+                            else setMapPosition(null);
+                          }}
+                        />
+                        <label className="form-label">Longitud</label>
+                        <input
+                          type="text"
+                          className="form-control"
+                          value={mapPosition ? String(mapPosition.lng) : ''}
+                          onChange={(e) => {
+                            const v = parseFloat(e.target.value);
+                            if (!isNaN(v)) setMapPosition(prev => ({ lat: prev?.lat ?? 19.4326, lng: v }));
+                            else setMapPosition(null);
+                          }}
+                        />
+                      </div>
+
+                      <div className="ms-3">
+                        <div className="mb-2">
+                          <label className="form-label">Coordenadas seleccionadas</label>
+                          <div className="border rounded p-2">
+                            {mapPosition ? (
+                              <div>{mapPosition.lat.toFixed(6)}, {mapPosition.lng.toFixed(6)}</div>
+                            ) : (
+                              <div className="text-muted">No hay ubicación seleccionada</div>
+                            )}
+                          </div>
+                        </div>
+                        <div className="d-flex gap-2">
+                          <button type="button" className="btn btn-outline-secondary" onClick={() => setMapPosition(null)}>
+                            Limpiar ubicación
+                          </button>
+                          <button type="submit" className="btn btn-primary" disabled={!mapPosition}>
+                            Confirmar ubicación
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                {/* Paso 3: Método de Pago Mágico */}
+                {currentStep === 3 && (
                   <div>
                     <h6>💎 Método de Intercambio Mágico</h6>
                     
@@ -368,7 +468,14 @@ const BuyModal: React.FC<BuyModalProps> = ({ visible, onClose, cartItems, onOrde
                       <div className="text-center border p-4 rounded">
                         <div className="bg-light p-4 d-inline-block">
                           <div style={{ width: '150px', height: '150px', backgroundColor: '#ddd' }} className="d-flex align-items-center justify-content-center">
+                            <img 
+  src="/img/QR.jpg" 
+  alt="QR" 
+  style={{ width: "150px", height: "auto" }} 
+/>
+
                             <span>⚡ SÍMBOLOS ARCANOS ⚡</span>
+                            
                           </div>
                         </div>
                         <p className="text-muted mt-3">
@@ -379,8 +486,8 @@ const BuyModal: React.FC<BuyModalProps> = ({ visible, onClose, cartItems, onOrde
                   </div>
                 )}
 
-                {/* Paso 3: Resumen del Ritual */}
-                {currentStep === 3 && (
+                {/* Paso 4: Resumen del Ritual */}
+                {currentStep === 4 && (
                   <div>
                     <h6>📖 Resumen del Ritual</h6>
                     
@@ -426,7 +533,7 @@ const BuyModal: React.FC<BuyModalProps> = ({ visible, onClose, cartItems, onOrde
                   </button>
                 )}
                 
-                {currentStep < 3 ? (
+                {currentStep < 4 ? (
                   <button type="submit" className="btn btn-primary" disabled={!isFormValid()}>
                     Siguiente Paso →
                   </button>

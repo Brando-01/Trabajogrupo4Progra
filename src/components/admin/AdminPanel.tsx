@@ -24,6 +24,13 @@ type FilterData = {
 };
 
 const AdminPanel: React.FC = () => {
+  // Función de logout
+  const handleLogout = () => {
+    localStorage.removeItem('userSession');
+    navigate('/login');
+  };
+
+  // ...existing code...
   const { users, toggleUserStatus } = useUser();
   const { games, deleteGame, toggleGameStatus } = useGame();
   const [activeSection, setActiveSection] = useState<"usuarios" | "juegos" | "noticias" | "estadisticas">("usuarios");
@@ -31,8 +38,14 @@ const AdminPanel: React.FC = () => {
   
   // Estados para modales
   const [editModalVisible, setEditModalVisible] = useState(false);
-  const [noticeToEdit, setNoticeToEdit] = useState({ id: '', title: '', content: '' });
-  const [noticias, setNoticias] = useState<Noticia[]>(noticiasIniciales);
+  const [noticeToEdit, setNoticeToEdit] = useState({ id: '', title: '', content: '', image: '' });
+  const [noticias, setNoticias] = useState<Noticia[]>(() => {
+    const stored = localStorage.getItem('noticias');
+    if (stored) {
+      return [...noticiasIniciales, ...JSON.parse(stored)];
+    }
+    return noticiasIniciales;
+  });
   const [deleteModalVisible, setDeleteModalVisible] = useState(false);
   const [noticeToDelete, setNoticeToDelete] = useState<{ id: string }>({ id: '' });
   const [addModalVisible, setAddModalVisible] = useState(false);
@@ -62,36 +75,47 @@ const AdminPanel: React.FC = () => {
   };
 
   const handleConfirmDelete = () => {
-    setNoticias(prev => prev.filter(n => n.id !== noticeToDelete.id));
+    setNoticias(prev => {
+      const updated = prev.filter(n => n.id !== noticeToDelete.id);
+      localStorage.setItem('noticias', JSON.stringify(updated.filter(n => !noticiasIniciales.some(init => init.id === n.id))));
+      return updated;
+    });
     setDeleteModalVisible(false);
   };
 
-  const handleAddNotice = (title: string, content: string) => {
+  const handleAddNotice = (title: string, content: string, image: string) => {
     const nuevaNoticia: Noticia = {
       id: crypto.randomUUID(),
       title,
       content,
       fecha: new Date().toLocaleDateString(),
-      estado: 'Activa'
+      estado: 'Activa',
+      image
     };
-    setNoticias(prev => [nuevaNoticia, ...prev]);
+    setNoticias(prev => {
+      const updated = [nuevaNoticia, ...prev];
+      localStorage.setItem('noticias', JSON.stringify(updated.filter(n => !noticiasIniciales.some(init => init.id === n.id))));
+      return updated;
+    });
     setAddModalVisible(false);
   };
 
   const handleOpenEdit = (id: string) => {
     const noticia = noticias.find(n => n.id === id);
     if (noticia) {
-      setNoticeToEdit({ id: noticia.id, title: noticia.title, content: noticia.content });
+      setNoticeToEdit({ id: noticia.id, title: noticia.title, content: noticia.content, image: noticia.image });
       setEditModalVisible(true);
     }
   };
 
-  const handleEditSubmit = (id: string, title: string, content: string) => {
-    setNoticias(prev =>
-      prev.map(n =>
-        n.id === id ? { ...n, title, content } : n
-      )
-    );
+  const handleEditSubmit = (id: string, title: string, content: string, image: string) => {
+    setNoticias(prev => {
+      const updated = prev.map(n =>
+        n.id === id ? { ...n, title, content, image } : n
+      );
+      localStorage.setItem('noticias', JSON.stringify(updated.filter(n => !noticiasIniciales.some(init => init.id === n.id))));
+      return updated;
+    });
     setEditModalVisible(false);
   };
 
@@ -183,7 +207,10 @@ const AdminPanel: React.FC = () => {
             📊 Oráculo de Datos
           </button>
           <button className="nav-link mt-auto btn btn-link text-start" onClick={() => navigate('/')}>
-            🚪 Salir del Sanctum
+            🚪 Salir de la cuenta
+          </button>
+          <button className="nav-link btn btn-link text-start" style={{color: 'red', fontWeight: 'bold'}} onClick={handleLogout}>
+            🔓 Cerrar sesión
           </button>
         </nav>
       </div>

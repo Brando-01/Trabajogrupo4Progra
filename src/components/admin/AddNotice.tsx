@@ -4,19 +4,21 @@ import '../../assets/estiloAdminNoticias.css';
 interface AddNoticeProps {
   visible: boolean;
   onClose: () => void;
-  onSubmit: (title: string, content: string) => void;
+  onSubmit: (title: string, content: string, image: string) => void;
 }
 
 const AddNotice: React.FC<AddNoticeProps> = ({ visible, onClose, onSubmit }) => {
   const [title, setTitle] = useState('');
   const [content, setContent] = useState('');
+  const [image, setImage] = useState('');
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (title.trim() && content.trim()) {
-      onSubmit(title, content);
+    if (title.trim() && content.trim() && image.trim()) {
+      onSubmit(title, content, image);
       setTitle('');
       setContent('');
+      setImage('');
     }
   };
 
@@ -48,6 +50,18 @@ const AddNotice: React.FC<AddNoticeProps> = ({ visible, onClose, onSubmit }) => 
               onChange={(e) => setContent(e.target.value)}
               required
             ></textarea>
+          </div>
+          <div className="mb-3">
+            <label htmlFor="newNewsImage" className="form-label">URL de la Imagen</label>
+            <input
+              type="text"
+              id="newNewsImage"
+              className="form-control"
+              value={image}
+              onChange={(e) => setImage(e.target.value)}
+              required
+              placeholder="https://... o /img/imagen.jpg"
+            />
           </div>
           <button type="submit" className="btn btn-success">Agregar Noticia</button>
           <button type="button" className="btn btn-secondary ms-2" onClick={onClose}>Cancelar</button>

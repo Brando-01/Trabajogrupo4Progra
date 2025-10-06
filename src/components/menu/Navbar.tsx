@@ -5,6 +5,7 @@ import '../../assets/juego.css';
 import '../../assets/magic-theme.css'; // ✅ Tema mágico
 import type { Game } from '../types';
 import { games } from '../data/games';
+import { isAdminSession, getUserSession } from '../../utils/session';
 
 interface NavbarProps {
   onFilterCategory: (cat: string) => void;
@@ -26,6 +27,14 @@ const Navbar: React.FC<NavbarProps> = ({
   savedItemsCount = 0
 }) => {
   const navigate = useNavigate();
+
+  // Función de logout
+  const handleLogout = () => {
+    localStorage.removeItem('userSession');
+    navigate('/login');
+  };
+
+  // ...existing code...
   
   // Listas para los dropdowns - TRANSFORMADAS
   const categories = [
@@ -262,13 +271,28 @@ const Navbar: React.FC<NavbarProps> = ({
                 </button>
               </li>
               <li><hr className="dropdown-divider-magic" /></li> {/* ✅ DIVIDER MÁGICO */}
+              {/* Botón Panel de Admin solo para admin */}
+              {isAdminSession() && (
+                <li>
+                  <button 
+                    className="dropdown-item dropdown-item-magic text-warning text-glow" // ✅ ITEM CON GLOW
+                    onClick={() => {
+                      console.log('[Navbar] Navegando a /admin-panel con session:', getUserSession());
+                      navigate('/admin-panel');
+                    }}
+                  >
+                    <i className="bi bi-shield-lock me-2"></i>
+                    Panel de Admin
+                  </button>
+                </li>
+              )}
               <li>
                 <button 
-                  className="dropdown-item dropdown-item-magic text-warning text-glow" // ✅ ITEM CON GLOW
-                  onClick={() => navigate('/admin-panel')}
+                  className="dropdown-item dropdown-item-magic text-danger text-glow" // ✅ ITEM CON GLOW
+                  onClick={handleLogout}
                 >
-                  <i className="bi bi-shield-lock me-2"></i>
-                  🔮 Sanctum del Archimago
+                  <i className="bi bi-box-arrow-right me-2"></i>
+                  Cerrar sesión
                 </button>
               </li>
             </ul>
